@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { gifts, type GiftId } from './gifts';
 
 const storageKey = 'birthday-gifts-opened';
-let inMemoryProgress = 0;
+const giftMask = (1 << gifts.length) - 1;
+let fallbackProgress: number | null = null;
 
 function subscribe(callback: () => void) {
   window.addEventListener(storageKey, callback);
@@ -16,10 +17,11 @@ function subscribe(callback: () => void) {
 }
 
 function readProgress() {
+  if (fallbackProgress !== null) return fallbackProgress;
   try {
-    return (Number(window.localStorage.getItem(storageKey)) | inMemoryProgress) & 15;
+    return Number(window.localStorage.getItem(storageKey)) & giftMask;
   } catch {
-    return inMemoryProgress;
+    return 0;
   }
 }
 
@@ -32,11 +34,16 @@ export function markOpened(id: GiftId) {
   const updated = current | giftBit(id);
   if (updated === current) return;
 
-  inMemoryProgress = updated;
+  writeProgress(updated);
+}
+
+function writeProgress(progress: number) {
   try {
-    window.localStorage.setItem(storageKey, String(updated));
+    if (progress) window.localStorage.setItem(storageKey, String(progress));
+    else window.localStorage.removeItem(storageKey);
+    fallbackProgress = null;
   } catch {
-    // Keep the journey playable during this visit when storage is unavailable.
+    fallbackProgress = progress;
   }
   window.dispatchEvent(new Event(storageKey));
 }
@@ -44,4 +51,8 @@ export function markOpened(id: GiftId) {
 export function useOpenedGifts() {
   const progress = useSyncExternalStore(subscribe, readProgress, () => 0);
   return gifts.filter(gift => progress & giftBit(gift.id)).map(gift => gift.id);
+}
+
+export function resetProgress() {
+  writeProgress(0);
 }

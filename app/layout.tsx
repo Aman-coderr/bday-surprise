@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { AudioControls, SoundProvider } from './experience/sound';
 import './globals.css';
+import './experience.css';
 
 export const metadata: Metadata = {
   title: { default: 'Happy birthday, my love ♡', template: '%s · For my favorite person' },
@@ -16,14 +18,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <header className="site-header shell">
-          <nav aria-label="Main navigation">
-            <Link href="/" className="brand"><span aria-hidden="true">♡</span> For my favorite person</Link>
-            <Link href="/#surprises" className="nav-link">Your surprises <span aria-hidden="true">↓</span></Link>
-          </nav>
-        </header>
-        {children}
-        <footer className="site-footer shell">Made with love, for you. Always. <span aria-hidden="true">♡</span></footer>
+        <SoundProvider>
+          <header className="site-header shell">
+            <nav aria-label="Main navigation">
+              <Link href="/" className="brand"><span aria-hidden="true">♡</span> For my favorite person</Link>
+              <div className="nav-links"><Link href="/#surprises" className="nav-link">Surprises</Link><Link href="/play" className="nav-link" prefetch={false}>Play</Link><Link href="/memories" className="nav-link" prefetch={false}>Memories</Link></div>
+            </nav>
+          </header>
+          {children}
+          <footer className="site-footer shell">Made with love, for you. Always. <span aria-hidden="true">♡</span></footer>
+          <AudioControls />
+        </SoundProvider>
       </body>
     </html>
   );

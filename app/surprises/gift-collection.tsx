@@ -5,11 +5,24 @@ import Image from 'next/image';
 import { GiftArt } from '../gift-art';
 import { gifts } from '../gifts';
 import { useOpenedGifts } from '../progress';
+import { SecretAnnouncement } from '../experience/finale';
+import { useIntroActive } from '../experience/intro';
+import { useBirthdaySound } from '../experience/sound';
+import { Particles } from '../experience/motion';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { bouquets } from './bouquets';
 
 export function GiftCollection() {
   const opened = useOpenedGifts();
   const allOpened = opened.length === gifts.length;
+  const sound = useBirthdaySound();
+  const introActive = useIntroActive();
+  const [tapped, setTapped] = useState<string | null>(null);
+  const router = useRouter();
+  const navigation = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (navigation.current) clearTimeout(navigation.current); }, []);
+
 
   return (
     <section className="collection" id="surprises" aria-labelledby="surprises-title">
@@ -29,7 +42,15 @@ export function GiftCollection() {
         {gifts.map(gift => {
           const isOpened = opened.includes(gift.id);
           return (
-            <Link className="gift-card" href={`/surprises/${gift.id}`} key={gift.id}>
+            <Link className="gift-card particle-anchor" href={`/surprises/${gift.id}`} key={gift.id} onNavigate={event => {
+              sound.effect('open');
+              if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+              event.preventDefault();
+              if (navigation.current) clearTimeout(navigation.current);
+              setTapped(gift.id);
+              navigation.current = setTimeout(() => router.push(`/surprises/${gift.id}`), 235);
+            }}>
+              {tapped === gift.id && <Particles count={8} />}
               <div className={`card-art art-${gift.id}`} aria-hidden="true">
                 {gift.id === 'flowers' ? (
                   <Image src={bouquets[0].image} alt="" fill sizes="(max-width: 540px) 36vw, 275px" />
@@ -44,14 +65,15 @@ export function GiftCollection() {
           );
         })}
       </div>
-      <aside className="finale-banner">
+      {allOpened && <aside className="finale-banner">
         <span className="finale-seal" aria-hidden="true">♡</span>
         <div>
           <h2>One last little thing…</h2>
-          <p>{allOpened ? 'All your gifts are open. This one is especially for you.' : 'Open all four gifts to unlock your final surprise.'}</p>
+          <p>A hidden gift, just for you.</p>
         </div>
-        {allOpened && <Link className="primary" href="/surprises/finale">Open final surprise <span aria-hidden="true">→</span></Link>}
-      </aside>
+        <Link className="primary" href="/surprises/finale">Open final surprise <span aria-hidden="true">→</span></Link>
+      </aside>}
+      <SecretAnnouncement unlocked={allOpened && !introActive} />
     </section>
   );
 }

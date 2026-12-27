@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { chapters } from '../../gifts';
-import { chapterContent } from './chapter-content';
+import { chapterNames } from './chapter-content';
 import { ChapterScene } from './chapter-scene';
 
 type ChapterPageProps = { params: Promise<{ chapter: string }> };
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: ChapterPageProps): Promise<Me
   const { chapter } = await params;
   const id = chapters.find(id => id === chapter);
   if (!id) notFound();
-  return { title: chapterContent[id].name };
+  return { title: chapterNames[id] };
 }
 
 export default async function ChapterPage({ params }: ChapterPageProps) {
