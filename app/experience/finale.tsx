@@ -74,7 +74,7 @@ export function GrandFinale() {
       <h1>{birthday.finale[0]}</h1>
       <p className="finale-message">{birthday.finale[1]}</p>
       <div className="final-bears"><Bears pose="hug" warmth={1} /></div>
-      <ReplayButton />
+      <div className="finale-actions"><Link className="soft-button" href="/memories#forever">One more hug? ♡</Link><ReplayButton /></div>
     </div>
   </main>;
 }

@@ -4,32 +4,35 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { useRouter } from 'next/navigation';
 import { birthday } from '../birthday-content';
 import { resetProgress } from '../progress';
-import { Particles, Sky } from './motion';
+import { Photo } from '../memories/photo';
+import { photoFor, story } from '../memories/photos';
+import { NightLights } from '../memories/story-motion';
 import { AudioControls, useBirthdaySound } from './sound';
 
-const introKey = 'birthday-intro-seen';
+const introKey = 'birthday-film-seen';
 const IntroActive = createContext(false);
 export const useIntroActive = () => useContext(IntroActive);
 
 function readIntro() {
-  try { return !sessionStorage.getItem(introKey); } catch { return true; }
+  try { return !localStorage.getItem(introKey); } catch { return true; }
 }
 
 export function CinematicIntro({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const [checked, setChecked] = useState(false);
-  const [opening, setOpening] = useState(false);
-  const [typed, setTyped] = useState(0);
   const sound = useBirthdaySound();
   const dialog = useRef<HTMLDialogElement>(null);
   const skip = useRef<HTMLButtonElement>(null);
   const destination = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const script = birthday.intro.join('\n');
-  const reduced = useRef(false);
+
+  function dismiss(focus: boolean) {
+    try { localStorage.setItem(introKey, '1'); } catch {}
+    dialog.current?.close();
+    setVisible(false);
+    if (focus) requestAnimationFrame(() => destination.current?.focus({ preventScroll: true }));
+  }
 
   useEffect(() => {
-    reduced.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
     setVisible(!location.hash && readIntro());
     setChecked(true);
   }, []);
@@ -40,39 +43,14 @@ export function CinematicIntro({ children }: { children: ReactNode }) {
     skip.current?.focus({ preventScroll: true });
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
+    // Give readers as much time as they want in reduced-motion mode.
+    const timer = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? undefined : window.setTimeout(() => dismiss(true), 7200);
+    return () => {
+      window.clearTimeout(timer);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [visible]);
-
-  useEffect(() => {
-    if (!visible) return;
-    if (reduced.current) { setTyped(script.length); return; }
-    const id = window.setInterval(() => setTyped(n => {
-      if (n + 1 >= script.length) window.clearInterval(id);
-      return Math.min(n + 1, script.length);
-    }), 32);
-    return () => window.clearInterval(id);
-  }, [script, visible]);
-
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  function dismiss() {
-    try { sessionStorage.setItem(introKey, '1'); } catch {}
-    dialog.current?.close();
-    setVisible(false);
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    requestAnimationFrame(() => destination.current?.focus({ preventScroll: true }));
-  }
-
-  function open() {
-    if (opening) return;
-    setOpening(true);
-    sound.start();
-    sound.effect('open');
-    if (reduced.current) dismiss();
-    else timer.current = setTimeout(dismiss, 1350);
-  }
-
-  const lines = script.slice(0, typed).split('\n');
 
   return <IntroActive.Provider value={!checked || visible}>
     <div className="journey-content" ref={destination} tabIndex={-1} inert={visible}>{children}</div>
@@ -80,22 +58,14 @@ export function CinematicIntro({ children }: { children: ReactNode }) {
       <div className="intro-prelude" aria-hidden="true">♡</div>
       <noscript><style>{'.intro-prelude { display: none; }'}</style></noscript>
     </>}
-    {visible && <dialog ref={dialog} className={`cinema intro-scene${opening ? ' intro-opening' : ''}`} aria-label="Birthday introduction" onCancel={event => { event.preventDefault(); dismiss(); }}>
-      <Sky count={17} />
-      <button ref={skip} className="skip-intro soft-button" type="button" onClick={dismiss}>Skip intro</button>
-      <div className="intro-inner">
-        <div className="intro-copy">
-          <div className="sr-only">{birthday.intro.map(line => <p key={line}>{line}</p>)}</div>
-          {birthday.intro.map((line, i) => <p key={line} aria-hidden="true">{lines[i] && <span>{lines[i]}</span>}<i>{line}</i></p>)}
-        </div>
-        <div className={`intro-envelope-wrap${opening ? ' letter-open' : ''}`} aria-hidden="true">
-          <span className="love-envelope">
-            <span className="love-envelope-back" /><span className="love-envelope-flap" />
-            <span className="love-envelope-note"><span>♡</span></span><span className="love-envelope-pocket" /><span className="love-envelope-seal">♥</span>
-          </span>
-          {opening && <Particles kind="party" count={22} />}
-        </div>
-        <button className="primary" type="button" onClick={open} aria-disabled={opening}>Open my heart ♡</button>
+    {visible && <dialog ref={dialog} className="film-intro night-paper" aria-label="Birthday introduction" onCancel={event => { event.preventDefault(); dismiss(true); }}>
+      <NightLights count={22} />
+      <button ref={skip} className="soft-button film-skip" type="button" onClick={() => dismiss(true)}>Skip intro</button>
+      <div className="film-sequence">
+        <p>{birthday.intro[0]}</p>
+        <div className="film-frame"><Photo photo={photoFor(story.openingPhoto)} sizes="(max-width: 600px) 72vw, 430px" eager /></div>
+        <p>{birthday.intro[1]}</p>
+        <button className="soft-button film-enter" type="button" onClick={() => { sound.start(); sound.effect('open'); dismiss(true); }}>Open my heart ♡</button>
       </div>
       <AudioControls />
     </dialog>}
@@ -106,17 +76,21 @@ export function ReplayButton() {
   const router = useRouter();
   return <button className="primary" type="button" onClick={() => {
     resetProgress();
-    try { sessionStorage.removeItem(introKey); sessionStorage.removeItem('birthday-secret-announced'); } catch {}
+    try { localStorage.removeItem(introKey); } catch {}
+    try { sessionStorage.removeItem('birthday-secret-announced'); } catch {}
     router.push('/');
   }}>Replay our birthday story <span aria-hidden="true">↻</span></button>;
 }
 
 export function LoveNote() {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || birthday.littleNotes.length < 2) return;
-    const timer = setInterval(() => { if (!document.hidden) setIndex(i => (i + 1) % birthday.littleNotes.length); }, 6200);
-    return () => clearInterval(timer);
-  }, []);
-  return <p className="little-note" key={index}>{birthday.littleNotes[index]}</p>;
+  const [index, setIndex] = useState<number | null>(null);
+  const sound = useBirthdaySound();
+  const notes = story.insideJoke ? [...birthday.littleNotes, story.insideJoke] : birthday.littleNotes;
+  return <div className="cover-note">
+    <button type="button" className="folded-note" aria-label="Unfold a little note" onClick={() => {
+      setIndex(previous => ((previous ?? -1) + 1) % notes.length);
+      sound.effect('open');
+    }}>♡</button>
+    <p className="little-note" aria-live="polite" key={index}>{index === null ? 'P.S. There’s a little note here.' : notes[index]}</p>
+  </div>;
 }

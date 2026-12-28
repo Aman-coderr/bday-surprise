@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { birthday } from '../birthday-content';
-import { Particles, Sky } from '../experience/motion';
+import { Particles } from '../experience/motion';
 import { useBirthdaySound } from '../experience/sound';
 import { relationshipDuration } from './duration';
 
@@ -23,31 +23,6 @@ export function TogetherSince() {
     {duration ? <dl className="together-clock" aria-label="Relationship duration">
       {labels.map(label => <div key={label}><dt>{label}</dt><dd>{String(duration[label]).padStart(2, '0')}</dd></div>)}
     </dl> : <p className="unfilled">{birthday.relationshipStart ? 'Waiting for our story to begin.' : 'Relationship start date to be added.'}</p>}
-  </section>;
-}
-
-const stars = [
-  [14, 58], [31, 32], [47, 47], [59, 20], [76, 40], [89, 22],
-];
-
-export function Universe() {
-  const [selected, setSelected] = useState<number | null>(null);
-  const sound = useBirthdaySound();
-  const memory = selected === null ? null : birthday.memories[selected];
-  const note = memory?.caption || (selected === null ? '' : birthday.reasons[selected % birthday.reasons.length]);
-  return <section className="universe" aria-labelledby="universe-title">
-    <Sky count={15} />
-    <h2 id="universe-title">Our little universe</h2>
-    <p>Touch a star and make it ours.</p>
-    <div className="star-map">
-      <svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points={stars.map(([x,y]) => `${x},${y * .8}`).join(' ')} pathLength="1" fill="none" stroke="#f7bfdc" strokeWidth=".32" strokeDasharray="1" />
-      </svg>
-      {stars.map(([x,y], index) => <button key={index} className="universe-star" type="button" aria-label={`Open star ${index + 1}`} aria-pressed={selected === index}
-        style={{ left: `${x}%`, top: `${y}%`, '--star-delay': `${index * -.52}s` } as CSSProperties}
-        onClick={() => { setSelected(index); sound.effect('heart'); }}>✦</button>)}
-    </div>
-    <div className="star-message" aria-live="polite">{note && <p key={selected}>{note}</p>}</div>
   </section>;
 }
 

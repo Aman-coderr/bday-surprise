@@ -7,9 +7,8 @@ export const birthday = {
   boyfriend: { name: '' },
   relationshipStart: '' as string, // Example shape: YYYY-MM-DD or an ISO date-time with offset.
   intro: [
-    'Someone very special was born on this day...',
-    'And somehow, out of billions of people, I got lucky enough to call her mine.',
-    'Today is all about you, my love.',
+    'Of all the people in this world...',
+    'How lucky am I that it was you?',
   ],
   heading: 'Happy birthday,',
   welcome: 'Today is all about you. I made this little corner of the internet just for you, filled with tiny surprises and a whole lot of love.',

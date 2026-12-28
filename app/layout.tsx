@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AudioControls, SoundProvider } from './experience/sound';
+import { HeartTrail } from './memories/story-motion';
 import './globals.css';
 import './experience.css';
+import './story.css';
 
 export const metadata: Metadata = {
   title: { default: 'Happy birthday, my love ♡', template: '%s · For my favorite person' },
@@ -20,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <SoundProvider>
+          <HeartTrail />
           <header className="site-header shell">
             <nav aria-label="Main navigation">
               <Link href="/" className="brand"><span aria-hidden="true">♡</span> For my favorite person</Link>

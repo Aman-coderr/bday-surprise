@@ -5,6 +5,7 @@ import { birthday } from '../app/birthday-content.ts';
 import { relationshipDuration } from '../app/memories/duration.ts';
 import { bouquets } from '../app/surprises/bouquets.ts';
 import { gifts, chapters } from '../app/gifts.ts';
+import { photos, story } from '../app/memories/photos.ts';
 
 const durationAt = (start, now) => relationshipDuration(start, new Date(now));
 
@@ -38,4 +39,22 @@ test('the flower garden and letters have editable messages', () => {
   assert.ok(birthday.reasons.length > 0 && birthday.reasons.every(Boolean));
   assert.equal(birthday.openWhen.length, 7);
   assert.equal(birthday.memories.length, 6);
+});
+
+test('all nine story photographs have distinct local assets and valid chapter assignments', () => {
+  assert.equal(photos.length, 9);
+  assert.equal(new Set(photos.map(photo => photo.id)).size, photos.length);
+  assert.equal(new Set(photos.map(photo => photo.path)).size, photos.length);
+  const firstMeeting = photos.filter(photo => photo.category === 'first-meeting');
+  assert.ok(firstMeeting.length >= 3 && firstMeeting.length <= 4);
+  assert.equal(photos.filter(photo => photo.category === 'kiss').length, 1);
+  assert.equal(photos.filter(photo => photo.category === 'portrait').length, 1);
+  for (const photo of photos) {
+    assert.ok(existsSync(new URL(`../public${photo.path}`, import.meta.url)), photo.path);
+    assert.ok(photo.alt.trim(), photo.id);
+  }
+  for (const id of [story.openingPhoto, story.coverPhoto, story.walletPhoto]) {
+    const photo = photos.find(photo => photo.id === id);
+    assert.ok(photo && ['first-meeting', 'together'].includes(photo.category), id);
+  }
 });
