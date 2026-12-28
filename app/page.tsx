@@ -20,7 +20,7 @@ export default function BirthdayPage() {
           </div>
           <div className="cover-art" aria-hidden="true">
             <div className="cover-frame">
-              <Image src="/birthday-cover.webp" alt="" fill preload sizes="(max-width: 700px) 86vw, 413px" />
+              <Image src="/birthday-cover.webp" alt="" fill preload sizes="(max-width: 450px) 80vw, (max-width: 760px) 365px, (max-width: 1050px) 42vw, 413px" />
             </div>
             <span className="cover-sparkle">✧</span><span className="cover-sparkle lower">✦</span>
             <span className="cover-seal">♡</span>

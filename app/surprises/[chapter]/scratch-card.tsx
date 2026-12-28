@@ -72,7 +72,6 @@ export function ScratchCard() {
         if (x + dx >= 0 && x + dx < cols && y + dy >= 0 && y + dy < rows) cleared.current.add((y + dy) * cols + x + dx);
       }
     }
-    if (cleared.current.size / (rows * cols) >= .42) reveal();
   }
 
   return <div className="chapter-layout">
@@ -87,7 +86,12 @@ export function ScratchCard() {
         }}
         onPointerMove={event => { if (pointer.current === event.pointerId && !revealed) scratch(event); }}
         onLostPointerCapture={() => { pointer.current = null; last.current = null; }}
-        onPointerUp={() => { pointer.current = null; last.current = null; }}
+        onPointerUp={event => {
+          if (pointer.current !== event.pointerId) return;
+          pointer.current = null;
+          last.current = null;
+          if (cleared.current.size / (rows * cols) >= .42) reveal();
+        }}
         onPointerCancel={() => { pointer.current = null; last.current = null; }}
       />}
       {revealed && <Particles kind="party" />}

@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#fcf5ef',
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -23,11 +24,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <nav aria-label="Main navigation">
               <Link href="/" className="brand"><span aria-hidden="true">♡</span> For my favorite person</Link>
               <div className="nav-links"><Link href="/#surprises" className="nav-link">Surprises</Link><Link href="/play" className="nav-link" prefetch={false}>Play</Link><Link href="/memories" className="nav-link" prefetch={false}>Memories</Link></div>
+              <AudioControls />
             </nav>
           </header>
           {children}
           <footer className="site-footer shell">Made with love, for you. Always. <span aria-hidden="true">♡</span></footer>
-          <AudioControls />
         </SoundProvider>
       </body>
     </html>

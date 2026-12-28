@@ -84,6 +84,7 @@ export function FlowerGarden() {
   const sound = useBirthdaySound();
   const kept = step === bouquets.length;
   const bouquet = bouquets[Math.min(Math.max(0, step), bouquets.length - 1)];
+  const bouquetSizes = '(max-width: 580px) 92vw, (max-width: 760px) 540px, (max-width: 1200px) 46vw, 542px';
   const positions = [[12, 56], [27, 37], [43, 51], [57, 26], [73, 43], [87, 57]];
   const colors = ['#ea91ac', '#fff2d2', '#c6a3e0', '#efae95', '#ef9cc0', '#e57794'];
 
@@ -101,8 +102,8 @@ export function FlowerGarden() {
         </div>)}
         <div className="garden-ribbon" aria-hidden="true">♡</div>
       </> : <>
-        <Image key={bouquet.image} className="bouquet-photo" src={bouquet.image} alt={bouquet.alt} fill sizes="(max-width: 700px) 94vw, 530px" />
-        {step + 1 < bouquets.length && <Image key={bouquets[step + 1].image} className="next-bouquet" src={bouquets[step + 1].image} alt="" fill sizes="(max-width: 700px) 94vw, 530px" loading="eager" aria-hidden="true" />}
+        <Image key={bouquet.image} className="bouquet-photo" src={bouquet.image} alt={bouquet.alt} fill sizes={bouquetSizes} />
+        {step + 1 < bouquets.length && <Image key={bouquets[step + 1].image} className="next-bouquet" src={bouquets[step + 1].image} alt="" fill sizes={bouquetSizes} loading="eager" aria-hidden="true" />}
         {kept && <Particles />}
       </>}
     </div>

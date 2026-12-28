@@ -9,7 +9,7 @@ export function Particles({ kind = 'hearts', count = 16 }: { kind?: BurstKind; c
       const t = 2 * Math.PI * i / count;
       const x = kind === 'fireworks' ? 16 * Math.sin(t) ** 3 : 16 * Math.cos(t);
       const y = kind === 'fireworks' ? -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) : 14 * Math.sin(t);
-      return <span key={i} style={{ '--px': `${x * 1.18}vmin`, '--py': `${y * 1.18}vmin`, '--wait': `${(i % 5) * 34}ms` } as CSSProperties}>{symbols[i % symbols.length]}</span>;
+      return <span key={i} style={{ '--px': `${(x * 1.18).toFixed(3)}vmin`, '--py': `${(y * 1.18).toFixed(3)}vmin`, '--wait': `${(i % 5) * 34}ms` } as CSSProperties}>{symbols[i % symbols.length]}</span>;
     })}
   </span>;
 }

@@ -93,6 +93,7 @@ function VirtualHug() {
         <button type="button" className="hold-heart" aria-label="Hold for five seconds to hug" aria-disabled={done}
           onPointerDown={event => { if (event.button !== 0 || done) return; event.currentTarget.setPointerCapture(event.pointerId); start(); }}
           onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
+          onContextMenu={event => event.preventDefault()}
           onKeyDown={event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); start(); } }}
           onKeyUp={event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); stop(); } }} onBlur={stop}>
           <svg aria-hidden="true" viewBox="0 0 60 52">

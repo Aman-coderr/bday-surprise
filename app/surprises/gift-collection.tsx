@@ -53,7 +53,7 @@ export function GiftCollection() {
               {tapped === gift.id && <Particles count={8} />}
               <div className={`card-art art-${gift.id}`} aria-hidden="true">
                 {gift.id === 'flowers' ? (
-                  <Image src={bouquets[0].image} alt="" fill sizes="(max-width: 540px) 36vw, 275px" />
+                  <Image src={bouquets[0].image} alt="" fill sizes="(max-width: 760px) 34vw, (max-width: 980px) 30vw, 282px" />
                 ) : <><span className="little-sparkle">{gift.symbol}</span><GiftArt gift={gift.id} /></>}
               </div>
               <div className="card-copy">

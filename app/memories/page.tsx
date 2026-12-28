@@ -19,7 +19,7 @@ export default function MemoriesPage() {
           <span className="memory-heart" aria-hidden="true">♥</span>
           <figure className="polaroid">
             <div className="polaroid-photo">
-              {memory.photo ? <Image src={memory.photo} alt={memory.alt} fill sizes="(max-width: 620px) 80vw, 350px" /> : <div className="photo-placeholder"><span aria-hidden="true">{['♡','☾','✧'][index % 3]}</span><small>Photo to be added</small></div>}
+              {memory.photo ? <Image src={memory.photo} alt={memory.alt} fill sizes="(max-width: 500px) calc(92vw - 68px), (max-width: 620px) 372px, (max-width: 920px) 42vw, 370px" /> : <div className="photo-placeholder"><span aria-hidden="true">{['♡','☾','✧'][index % 3]}</span><small>Photo to be added</small></div>}
             </div>
             <figcaption><h3>{memory.title}</h3><p className={memory.caption ? undefined : 'unfilled'}>{memory.caption || 'Caption to be added.'}</p></figcaption>
           </figure>

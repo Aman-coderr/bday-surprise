@@ -66,7 +66,7 @@ export function CatchKisses() {
       {status === 'playing' && score >= 3 && <p className="game-cheer" aria-live="polite">{score >= 8 ? 'You’re stealing my heart. ♡' : 'Look at you catching my kisses!'}</p>}
       {sparkle > 0 && status === 'playing' && <Particles key={sparkle} kind="kisses" count={5} />}
       {targets.map(id => <button key={id} type="button" className="falling-kiss" aria-label={id % 3 ? 'Catch a heart' : 'Catch a kiss'}
-        style={{ '--lane': `${9 + (id * 29 % 80)}%`, '--fall-time': `${fallDuration}ms` } as CSSProperties}
+        style={{ '--lane': `${9 + (id * 29 % 80)}%`, '--still-lane': `${10 + (id % 5) * 20}%`, '--fall-time': `${fallDuration}ms` } as CSSProperties}
         onClick={() => catchTarget(id)}>{id % 3 ? '♥' : '💋'}</button>)}
       {status !== 'playing' && <div className="game-overlay">
         {status === 'finished' && <><Particles kind="party" /><p>{score >= 8 ? 'You caught almost all my kisses!' : 'The ones you missed are still yours. ♡'}</p></>}
